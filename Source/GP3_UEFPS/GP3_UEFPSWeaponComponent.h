@@ -12,7 +12,12 @@ UCLASS(Blueprintable, BlueprintType, ClassGroup=(Custom), meta=(BlueprintSpawnab
 class GP3_UEFPS_API UGP3_UEFPSWeaponComponent : public USkeletalMeshComponent
 {
 	GENERATED_BODY()
+public:
+	UFUNCTION()
+	void DropWeapon();
 
+private:
+	bool bInputBound = false;
 public:
 	/** Projectile class to spawn */
 	UPROPERTY(EditDefaultsOnly, Category=Projectile)

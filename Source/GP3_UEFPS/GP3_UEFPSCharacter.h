@@ -12,6 +12,8 @@ class USkeletalMeshComponent;
 class UCameraComponent;
 class UInputAction;
 class UInputMappingContext;
+class AGP3_UEFPSGameMode;
+class UGP3_UEFPSWeaponComponent;
 struct FInputActionValue;
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
@@ -66,6 +68,14 @@ public:
 	USkeletalMeshComponent* GetMesh1P() const { return Mesh1P; }
 	/** Returns FirstPersonCameraComponent subobject **/
 	UCameraComponent* GetFirstPersonCameraComponent() const { return FirstPersonCameraComponent; }
+protected:
+	// リスポーンまでの待ち時間
+	UPROPERTY(EditDefaultsOnly, Category = "Respawn")
+	float RespawnDelay = 2.0f;
 
+	// リスポーンタイマー
+	FTimerHandle RespawnTimerHandle;
+
+	UFUNCTION()
+	void HandleRespawn(AController* DeadController);
 };
-

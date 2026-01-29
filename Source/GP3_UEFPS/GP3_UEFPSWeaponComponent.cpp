@@ -117,3 +117,40 @@ void UGP3_UEFPSWeaponComponent::EndPlay(const EEndPlayReason::Type EndPlayReason
 	// maintain the EndPlay call chain
 	Super::EndPlay(EndPlayReason);
 }
+void UGP3_UEFPSWeaponComponent::DropWeapon()
+{
+	if (!Character)
+	{
+		return;
+	}
+
+	// キャラの手から外す
+	DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
+
+	// キャラとの関連を切る
+	Character = nullptr;
+
+	// ここからは「地面に落ちている武器」としての設定
+	if (AActor* OwnerActor = GetOwner()) // これが BP_Pickup_Rifle
+	{
+		auto str = FString::Printf(TEXT("DropWeapon Owner"));
+		UKismetSystemLibrary::PrintString(this, str, true, true, FColor::Blue, 4.f, TEXT("None"));
+
+		OwnerActor->SetOwner(nullptr);
+
+		// 拾えるようにコリジョンONに戻す
+		OwnerActor->SetActorEnableCollision(true);
+
+		// 物理で落としたければ
+		if (UPrimitiveComponent* Prim = Cast<UPrimitiveComponent>(OwnerActor->GetRootComponent()))
+		{
+			Prim->SetSimulatePhysics(true);
+		}
+
+		if (UGP3_UEFPSPickUpComponent* PickupComp =
+			OwnerActor->FindComponentByClass<UGP3_UEFPSPickUpComponent>())
+		{
+			PickupComp->ReactivatePickup();
+		}
+	}
+}
